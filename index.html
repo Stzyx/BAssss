@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090a10">
+<title>BASS LAB | Subwoofer Tester</title>
+<style>
+:root{--bg:#090a10;--panel:#12141e;--panel2:#191c29;--text:#f5f5fa;--muted:#85899c;--purple:#a855f7;--pink:#ec4899;--cyan:#38d9f5;--border:#292c3b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#352052 0%,transparent 48%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}.app{width:min(100%,1000px);margin:auto;padding:22px 17px 45px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:23px}.logo{font-size:25px;font-weight:950;letter-spacing:2px}.logo span{color:var(--purple)}.version{color:var(--muted);font-size:11px;letter-spacing:1.5px}.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;text-transform:uppercase}.dot{width:8px;height:8px;border-radius:50%;background:#555968}.dot.active{background:#39edac;box-shadow:0 0 12px #39edac}
+.card{background:linear-gradient(145deg,#171925,#10121b);border:1px solid var(--border);border-radius:19px;padding:21px;margin-bottom:15px;box-shadow:0 10px 35px #0002}.section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:17px}.section-heading h2{font-size:14px;letter-spacing:1.5px;margin:0;font-weight:800}.tag{color:#c79aff;background:#a855f71c;border:1px solid #a855f73c;padding:5px 9px;border-radius:20px;font-size:10px;letter-spacing:1px}
+.frequency-display{text-align:center;padding:8px 0 20px}.big-number{font-size:clamp(65px,15vw,112px);line-height:1;font-weight:950;letter-spacing:-5px;font-variant-numeric:tabular-nums;background:linear-gradient(110deg,#fff,#c69bff 65%,#f08cdb);-webkit-background-clip:text;background-clip:text;color:transparent}.unit{color:var(--muted);font-weight:800;font-size:17px;letter-spacing:5px;margin-top:9px}
+.range-labels{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin:12px 1px 5px}input[type=range]{width:100%;accent-color:var(--purple);cursor:pointer;height:28px}.frequency-input-row{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 19px}.frequency-input{width:115px;background:#0c0e16;color:white;border:1px solid #46415c;border-radius:11px;padding:12px;font-size:21px;font-weight:800;text-align:center}.small-btn{width:47px;height:45px;border-radius:11px;background:var(--panel2);border:1px solid var(--border);color:white;font-size:23px}
+.presets{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.preset{border:1px solid var(--border);border-radius:9px;padding:11px 2px;color:#b7b9c9;background:#191b28;font-size:12px;font-weight:750}.preset.selected{border-color:var(--purple);color:white;background:#a855f728;box-shadow:inset 0 0 12px #a855f715}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px}.primary{border:0;border-radius:12px;padding:15px 10px;font-weight:850;color:white;background:linear-gradient(110deg,#9333ea,#c026d3);box-shadow:0 5px 20px #a855f72c}.secondary{border:1px solid var(--border);border-radius:12px;padding:15px 10px;font-weight:800;color:white;background:#222433}.primary:disabled,.secondary:disabled{opacity:.45;cursor:not-allowed}.primary.running{background:linear-gradient(110deg,#e33c70,#a52b75)}
+.mode-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.mode{padding:15px;border:1px solid var(--border);border-radius:13px;background:#191b28;color:white;text-align:left}.mode.active{border-color:var(--purple);background:#a855f71c}.mode strong{display:block;font-size:14px;margin-bottom:5px}.mode small{color:var(--muted);font-size:11px}
+.visualizer{width:100%;height:155px;display:block;border-radius:12px;background:#090b13;border:1px solid #272a3b}.visual-caption{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;letter-spacing:1px;margin-top:10px}.beat-settings{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;margin:16px 0}.bpm-number{font-size:26px;font-weight:900;min-width:75px;text-align:right}.bpm-number small{font-size:11px;color:var(--muted)}
+.check-row{display:flex;gap:20px;flex-wrap:wrap;margin:15px 0}.check-row label{display:flex;align-items:center;gap:8px;color:#c6c7d2;font-size:12px}.check-row input{accent-color:var(--purple);width:17px;height:17px}.volume-row{display:flex;justify-content:space-between;align-items:center;color:#c6c7d2;font-size:12px}.volume-row strong{color:white;font-size:14px}.safety{border:1px solid #a86b2c55;background:#9b60151a;border-radius:12px;padding:13px;color:#e9bd81;font-size:12px;line-height:1.6;margin-top:14px}.info{color:var(--muted);font-size:12px;line-height:1.7;margin-top:12px}.sweep-options{display:flex;align-items:center;gap:10px;margin:15px 0;flex-wrap:wrap}select{color:white;background:#202231;border:1px solid var(--border);padding:10px;border-radius:9px}.bass-orb{width:12px;height:12px;display:inline-block;border-radius:50%;background:var(--purple);margin-right:8px;vertical-align:middle;box-shadow:0 0 12px var(--purple);transform:scale(var(--pulse,1))}
+footer{text-align:center;color:#646779;font-size:10px;letter-spacing:1px;margin-top:25px}
+@media(max-width:500px){.app{padding:17px 12px 35px}.card{padding:17px;border-radius:16px}.presets{gap:4px}.preset{font-size:11px;padding:10px 1px}.big-number{letter-spacing:-3px}}
+@media(orientation:landscape) and (max-height:550px){.app{max-width:1100px}.card{padding:15px}.frequency-display{padding:0 0 10px}.big-number{font-size:65px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><div class="logo">BASS<span>LAB</span></div><div class="version">SUBWOOFER TESTING SYSTEM</div></div><div class="status"><span class="dot" id="statusDot"></span><span id="statusText">STANDBY</span></div></header>
+<section class="card">
+<div class="section-heading"><h2>01 / FREQUENCY CONTROL</h2><span class="tag">1–200 HZ</span></div>
+<div class="frequency-display"><div class="big-number" id="bigHz">40.0</div><div class="unit">HERTZ</div></div>
+<div class="range-labels"><span>1 Hz</span><span>SUB BASS</span><span>200 Hz</span></div>
+<input id="hzSlider" type="range" min="0" max="1000" step="1" value="534" aria-label="Frequency slider">
+<div class="frequency-input-row"><button class="small-btn" id="minusBtn" aria-label="Decrease frequency">−</button><input class="frequency-input" id="hzInput" type="number" min="1" max="200" step="0.1" value="40" aria-label="Frequency in Hertz"><button class="small-btn" id="plusBtn" aria-label="Increase frequency">+</button></div>
+<div class="presets" id="presets"><button class="preset" data-hz="20">20</button><button class="preset" data-hz="30">30</button><button class="preset selected" data-hz="40">40</button><button class="preset" data-hz="50">50</button><button class="preset" data-hz="60">60</button><button class="preset" data-hz="80">80</button><button class="preset" data-hz="100">100</button></div>
+<div class="info">Fine adjustment: use the +/- buttons for 0.1 Hz steps. The slider uses a logarithmic scale for more precise sub-bass control.</div>
+</section>
+<section class="card"><div class="section-heading"><h2>02 / TEST MODES</h2><span class="tag">LIVE AUDIO</span></div><div class="mode-grid"><button class="mode active" id="toneMode"><strong>〰 Tone Tester</strong><small>Continuous pure sine wave</small></button><button class="mode" id="beatMode"><strong>♫ Bass Beat</strong><small>Rhythmic sub-bass hits</small></button></div><div style="height:15px"></div><div class="buttons"><button class="primary" id="playBtn">▶ START TEST</button><button class="secondary" id="stopBtn" disabled>■ STOP</button></div><div class="info" id="modeDescription">Pure continuous sine wave at your selected frequency.</div></section>
+<section class="card"><div class="section-heading"><h2>03 / FREQUENCY SWEEP</h2><span class="tag">AUTO SCAN</span></div><div class="info">Automatically move through the bass frequencies to discover where your speakers stop reproducing sound.</div><div class="sweep-options"><label for="sweepDirection" style="font-size:12px;color:var(--muted)">Direction:</label><select id="sweepDirection"><option value="down">High → Low (200 to 10 Hz)</option><option value="up">Low → High (10 to 200 Hz)</option></select><label for="sweepDuration" style="font-size:12px;color:var(--muted)">Duration:</label><select id="sweepDuration"><option value="10">10 sec</option><option value="20" selected>20 sec</option><option value="30">30 sec</option></select></div><div class="buttons"><button class="primary" id="sweepBtn">↗ START SWEEP</button><button class="secondary" id="sweepStopBtn" disabled>■ STOP SWEEP</button></div></section>
+<section class="card"><div class="section-heading"><h2>04 / BEAT CONTROLS</h2><span class="tag">RHYTHM ENGINE</span></div><div class="beat-settings"><div><div style="font-size:12px;color:var(--muted)">TEMPO / BPM</div><input type="range" id="bpmSlider" min="60" max="180" value="120"></div><div class="bpm-number"><span id="bpmValue">120</span><small> BPM</small></div></div><div class="check-row"><label><input type="checkbox" id="hatToggle" checked> Hi-hats</label><label><input type="checkbox" id="clapToggle" checked> Claps</label></div><div class="info">Your selected frequency controls the bass note. Change the Hertz control while the beat plays to test different frequencies in real time.</div></section>
+<section class="card"><div class="section-heading"><h2>05 / MASTER VOLUME</h2><span class="tag">OUTPUT LEVEL</span></div><div class="volume-row"><span>OUTPUT VOLUME</span><strong id="volumeValue">8%</strong></div><input type="range" id="volumeSlider" min="0" max="100" value="8"><div class="safety">⚠️ <strong>Protect your speakers and hearing.</strong><br>Very low frequencies at high volume can damage speakers, subwoofers and your hearing. Start at low volume and increase gradually. Never assume a frequency is safe just because you cannot hear it.</div></section>
+<section class="card"><div class="section-heading"><h2>06 / LIVE VISUALIZER</h2><span class="tag"><span class="bass-orb"></span>REAL TIME</span></div><canvas id="visualizer" class="visualizer"></canvas><div class="visual-caption"><span>WAVEFORM / SIGNAL</span><span id="visualHz">40.0 HZ</span></div><div class="info">The visualization displays the generated audio signal, even if your device's speakers cannot physically reproduce the lowest frequencies.</div></section>
+<section class="card"><div class="section-heading"><h2>GOOD TO KNOW</h2><span class="tag">BASS FACTS</span></div><div class="info">Many phone and laptop speakers physically cannot reproduce frequencies below roughly 50–100 Hz. A tone becoming quiet or disappearing does not necessarily mean the audio stopped working.<br><br>For proper low-frequency testing, use a quality pair of headphones or, preferably, a powered subwoofer capable of reproducing the frequency you're testing. The actual result also depends on your device, audio processing and speaker enclosure.</div></section>
+<footer>BASS LAB · WEB AUDIO ENGINE · NO EXTERNAL AUDIO · NO ACCOUNT REQUIRED</footer>
+</div>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const hzSlider=$("hzSlider"),hzInput=$("hzInput"),bigHz=$("bigHz"),visualHz=$("visualHz"),playBtn=$("playBtn"),stopBtn=$("stopBtn"),sweepBtn=$("sweepBtn"),sweepStopBtn=$("sweepStopBtn"),bpmSlider=$("bpmSlider"),volumeSlider=$("volumeSlider"),canvas=$("visualizer"),ctx2d=canvas.getContext("2d");
+let frequency=40,bpm=120,volume=8,selectedMode="tone",activeMode=null,audioContext=null,masterGain=null,analyser=null,toneOscillator=null,toneGain=null,scheduler=null,nextBeatTime=0,beatStep=0,noiseBuffer=null,sweepStart=0,sweepEnd=0,sweepStartTime=0,sweepLength=0,sweepAnimation=null,sweepStopTimer=null,activeSources=new Set(),animationId=null,currentRun=0;
+const MIN_HZ=1,MAX_HZ=200;
+function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
+function hzToSlider(hz){return Math.round(Math.log(hz/MIN_HZ)/Math.log(MAX_HZ/MIN_HZ)*1000)}
+function sliderToHz(v){return MIN_HZ*Math.pow(MAX_HZ/MIN_HZ,Number(v)/1000)}
+function formatHz(v){return Number(v).toFixed(1)}
+function setFrequency(value,updateInput=true){
+ frequency=Math.round(clamp(Number(value)||1,MIN_HZ,MAX_HZ)*10)/10;
+ bigHz.textContent=formatHz(frequency);visualHz.textContent=formatHz(frequency)+" HZ";hzSlider.value=hzToSlider(frequency);
+ if(updateInput)hzInput.value=formatHz(frequency);
+ document.querySelectorAll(".preset").forEach(b=>b.classList.toggle("selected",Number(b.dataset.hz)===frequency));
+ updateLiveTone();
+}
+hzSlider.addEventListener("input",()=>setFrequency(sliderToHz(hzSlider.value)));
+hzInput.addEventListener("change",()=>{const v=Number(hzInput.value);setFrequency(Number.isFinite(v)?v:frequency)});
+hzInput.addEventListener("keydown",e=>{if(e.key==="Enter")hzInput.blur()});
+$("minusBtn").addEventListener("click",()=>setFrequency(frequency-.1));
+$("plusBtn").addEventListener("click",()=>setFrequency(frequency+.1));
+document.querySelectorAll(".preset").forEach(b=>b.addEventListener("click",()=>setFrequency(Number(b.dataset.hz))));
+function getMasterLevel(){return volume/100*.25}
+volumeSlider.addEventListener("input",()=>{volume=Number(volumeSlider.value);$("volumeValue").textContent=volume+"%";if(masterGain&&audioContext){const n=audioContext.currentTime;masterGain.gain.cancelScheduledValues(n);masterGain.gain.setTargetAtTime(getMasterLevel(),n,.04)}});
+bpmSlider.addEventListener("input",()=>{bpm=Number(bpmSlider.value);$("bpmValue").textContent=bpm});
+async function initializeAudio(){
+ if(!audioContext){
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error("Web Audio API unsupported");
+  audioContext=new AC();masterGain=audioContext.createGain();analyser=audioContext.createAnalyser();analyser.fftSize=2048;analyser.smoothingTimeConstant=.75;masterGain.gain.value=0;masterGain.connect(analyser);analyser.connect(audioContext.destination);
+  const length=Math.ceil(audioContext.sampleRate*.5);noiseBuffer=audioContext.createBuffer(1,length,audioContext.sampleRate);const d=noiseBuffer.getChannelData(0);for(let i=0;i<length;i++)d[i]=Math.random()*2-1;
+ }
+ if(audioContext.state!=="running")await audioContext.resume();
+}
+function trackSource(source){activeSources.add(source);source.addEventListener("ended",()=>{activeSources.delete(source);try{source.disconnect()}catch(_){ }},{once:true})}
+function setStatus(running,text){$("statusDot").classList.toggle("active",running);$("statusText").textContent=text}
+function updateButtons(){const running=activeMode!==null;playBtn.disabled=running;stopBtn.disabled=!running;sweepBtn.disabled=running;sweepStopBtn.disabled=activeMode!=="sweep";playBtn.classList.toggle("running",running);playBtn.textContent=running?"● PLAYING":"▶ START TEST";$("toneMode").classList.toggle("active",selectedMode==="tone");$("beatMode").classList.toggle("active",selectedMode==="beat")}
+function setMode(mode){selectedMode=mode;$("modeDescription").textContent=mode==="tone"?"Pure continuous sine wave at your selected frequency.":"Rhythmic kick-style bass hits with optional hi-hat and clap accents.";updateButtons()}
+$("toneMode").addEventListener("click",()=>setMode("tone"));$("beatMode").addEventListener("click",()=>setMode("beat"));
+function fadeMaster(target,duration=.1){if(!masterGain||!audioContext)return;const n=audioContext.currentTime,g=masterGain.gain;g.cancelScheduledValues(n);g.setValueAtTime(g.value,n);g.linearRampToValueAtTime(target,n+duration)}
+function stopAudio(){
+ if(!audioContext)return;currentRun++;const old=activeMode;activeMode=null;
+ if(scheduler){clearInterval(scheduler);scheduler=null}if(sweepAnimation){cancelAnimationFrame(sweepAnimation);sweepAnimation=null}if(sweepStopTimer){clearTimeout(sweepStopTimer);sweepStopTimer=null}
+ fadeMaster(0,.12);const n=audioContext.currentTime;
+ if(toneOscillator){try{toneOscillator.stop(n+.14)}catch(_){ }toneOscillator=null;toneGain=null}
+ if(old!=="beat")activeSources.forEach(s=>{try{s.stop(n+.14)}catch(_){ }});
+ setStatus(false,"STANDBY");updateButtons();
+}
+stopBtn.addEventListener("click",stopAudio);sweepStopBtn.addEventListener("click",stopAudio);
+function startTone(){const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type="sine";osc.frequency.setValueAtTime(frequency,audioContext.currentTime);gain.gain.setValueAtTime(.0001,audioContext.currentTime);gain.gain.linearRampToValueAtTime(.65,audioContext.currentTime+.12);osc.connect(gain);gain.connect(masterGain);toneOscillator=osc;toneGain=gain;osc.start();trackSource(osc);osc.addEventListener("ended",()=>{try{gain.disconnect()}catch(_){ }},{once:true})}
+function updateLiveTone(){if(activeMode==="tone"&&toneOscillator&&audioContext)toneOscillator.frequency.setTargetAtTime(frequency,audioContext.currentTime,.025)}
+function scheduleKick(time){const osc=audioContext.createOscillator(),gain=audioContext.createGain(),base=frequency;osc.type="sine";osc.frequency.setValueAtTime(Math.min(200,base*2.5),time);osc.frequency.exponentialRampToValueAtTime(Math.max(1,base),time+.12);gain.gain.setValueAtTime(.0001,time);gain.gain.linearRampToValueAtTime(.85,time+.008);gain.gain.exponentialRampToValueAtTime(.0001,time+.36);osc.connect(gain);gain.connect(masterGain);osc.start(time);osc.stop(time+.38);trackSource(osc);osc.addEventListener("ended",()=>{try{gain.disconnect()}catch(_){ }},{once:true})}
+function scheduleNoise(time,type){const source=audioContext.createBufferSource(),filter=audioContext.createBiquadFilter(),gain=audioContext.createGain();source.buffer=noiseBuffer;if(type==="hat"){filter.type="highpass";filter.frequency.value=8500;gain.gain.setValueAtTime(.0001,time);gain.gain.linearRampToValueAtTime(.12,time+.002);gain.gain.exponentialRampToValueAtTime(.0001,time+.045);source.start(time);source.stop(time+.05)}else{filter.type="bandpass";filter.frequency.value=1700;filter.Q.value=.7;gain.gain.setValueAtTime(.0001,time);gain.gain.linearRampToValueAtTime(.20,time+.005);gain.gain.exponentialRampToValueAtTime(.0001,time+.13);source.start(time);source.stop(time+.14)}source.connect(filter);filter.connect(gain);gain.connect(masterGain);trackSource(source);source.addEventListener("ended",()=>{try{filter.disconnect();gain.disconnect()}catch(_){ }},{once:true})}
+function scheduleBeatStep(step,time){if([0,6,8,14].includes(step))scheduleKick(time);if($("hatToggle").checked&&step%2===0)scheduleNoise(time,"hat");if($("clapToggle").checked&&[4,12].includes(step))scheduleNoise(time,"clap")}
+function beatScheduler(){const look=.12,sixteenth=60/bpm/4;while(nextBeatTime<audioContext.currentTime+look){scheduleBeatStep(beatStep,nextBeatTime);nextBeatTime+=sixteenth;beatStep=(beatStep+1)%16}}
+function startBeat(){beatStep=0;nextBeatTime=audioContext.currentTime+.05;scheduler=setInterval(beatScheduler,25);beatScheduler()}
+function startSweep(){
+ const direction=$("sweepDirection").value,duration=Number($("sweepDuration").value);sweepStart=direction==="down"?200:10;sweepEnd=direction==="down"?10:200;sweepLength=duration;sweepStartTime=audioContext.currentTime;
+ const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type="sine";osc.frequency.setValueAtTime(sweepStart,sweepStartTime);osc.frequency.exponentialRampToValueAtTime(sweepEnd,sweepStartTime+duration);gain.gain.setValueAtTime(.0001,sweepStartTime);gain.gain.linearRampToValueAtTime(.65,sweepStartTime+.12);osc.connect(gain);gain.connect(masterGain);toneOscillator=osc;toneGain=gain;osc.start();osc.stop(sweepStartTime+duration+.2);trackSource(osc);
+ const run=currentRun;function animate(){if(activeMode!=="sweep"||run!==currentRun)return;const p=clamp((audioContext.currentTime-sweepStartTime)/duration,0,1);setFrequency(sweepStart*Math.pow(sweepEnd/sweepStart,p));if(p<1)sweepAnimation=requestAnimationFrame(animate)}animate();
+ sweepStopTimer=setTimeout(()=>{if(activeMode==="sweep"&&run===currentRun){stopAudio();setStatus(false,"SWEEP COMPLETE")}},duration*1000+250);
+}
+async function startAudio(mode){
+ if(activeMode!==null)return;try{playBtn.disabled=true;sweepBtn.disabled=true;await initializeAudio();activeMode=mode;currentRun++;const n=audioContext.currentTime;masterGain.gain.cancelScheduledValues(n);masterGain.gain.setValueAtTime(0,n);masterGain.gain.linearRampToValueAtTime(getMasterLevel(),n+.15);
+ if(mode==="tone"){startTone();setStatus(true,"TONE ACTIVE")}else if(mode==="beat"){startBeat();setStatus(true,"BEAT ACTIVE")}else{startSweep();setStatus(true,"SWEEP ACTIVE")}updateButtons()
+ }catch(error){console.error("Audio initialization failed:",error);activeMode=null;setStatus(false,"AUDIO ERROR");updateButtons();alert("Audio could not start. Try tapping again or using a different browser.")}
+}
+playBtn.addEventListener("click",()=>startAudio(selectedMode));sweepBtn.addEventListener("click",()=>startAudio("sweep"));
+const waveformData=new Uint8Array(2048),frequencyData=new Uint8Array(1024);
+function resizeCanvas(){const r=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr))}
+function drawVisualizer(){
+ animationId=requestAnimationFrame(drawVisualizer);const w=canvas.width,h=canvas.height;if(!w||!h)return;ctx2d.clearRect(0,0,w,h);ctx2d.fillStyle="#090b13";ctx2d.fillRect(0,0,w,h);ctx2d.strokeStyle="#25283a";ctx2d.lineWidth=1;
+ for(let i=1;i<5;i++){const y=h*i/5;ctx2d.beginPath();ctx2d.moveTo(0,y);ctx2d.lineTo(w,y);ctx2d.stroke()}
+ let rms=0;if(analyser){analyser.getByteTimeDomainData(waveformData);analyser.getByteFrequencyData(frequencyData);for(let i=0;i<waveformData.length;i++){const v=(waveformData[i]-128)/128;rms+=v*v}rms=Math.sqrt(rms/waveformData.length)}else waveformData.fill(128);
+ const cy=h/2,amplitude=Math.max(0,rms*h*2.2),glow=ctx2d.createRadialGradient(w/2,cy,0,w/2,cy,h*.65);glow.addColorStop(0,`rgba(168,85,247,${Math.min(.23,rms*1.5)})`);glow.addColorStop(1,"rgba(168,85,247,0)");ctx2d.fillStyle=glow;ctx2d.fillRect(0,0,w,h);
+ ctx2d.beginPath();ctx2d.lineWidth=Math.max(1.5,w/500);ctx2d.strokeStyle="#c18bff";ctx2d.shadowColor="#a855f7";ctx2d.shadowBlur=9;
+ for(let i=0;i<waveformData.length;i++){const x=i/(waveformData.length-1)*w,v=(waveformData[i]-128)/128,y=cy+v*Math.max(2,amplitude);if(i===0)ctx2d.moveTo(x,y);else ctx2d.lineTo(x,y)}ctx2d.stroke();ctx2d.shadowBlur=0;
+ if(analyser){const bars=36,gap=3,bw=w/bars-gap;for(let i=0;i<bars;i++){const value=frequencyData[Math.floor(i*2.2)]/255,bh=value*h*.24;ctx2d.fillStyle=`rgba(56,217,245,${.25+value*.7})`;ctx2d.fillRect(i*(bw+gap),h-bh,Math.max(1,bw),bh)}}
+ document.documentElement.style.setProperty("--pulse",String(1+Math.min(.4,rms*3)));
+}
+window.addEventListener("resize",resizeCanvas);resizeCanvas();drawVisualizer();setFrequency(40);setMode("tone");
+window.addEventListener("pagehide",()=>{if(scheduler)clearInterval(scheduler);if(animationId)cancelAnimationFrame(animationId);if(audioContext&&audioContext.state!=="closed")audioContext.close().catch(()=>{})});
+})();
+</script>
+</body>
+</html>
